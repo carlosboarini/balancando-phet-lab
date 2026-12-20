@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratório Investigativo — Balançando PhET (Ensino Médio)</title>
+  <meta name="description" content="Roteiro experimental interativo com o simulador Balançando (PhET), 30 questões investigativas nas 3 telas e registro com conta Google direto no Google Sheets." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%230F2537'/%3E%3Cpath d='M4 13.5H20' stroke='%235EEAD4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 13.5L9 19H15L12 13.5Z' fill='%23FBBF24' stroke='%23FBBF24' stroke-width='1.2' stroke-linejoin='round'/%3E%3Crect x='5.5' y='8.5' width='4' height='4' rx='1' fill='%23E2E8F0' stroke='%230B6E8C' stroke-width='1.2'/%3E%3Crect x='14.5' y='7' width='4' height='5.5' rx='1' fill='%23E2E8F0' stroke='%230B6E8C' stroke-width='1.2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=1" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 13.5H20" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 13.5L9 19H15L12 13.5Z" fill="#FBBF24" stroke="#FBBF24" stroke-width="1.2" stroke-linejoin="round"/>
+            <rect x="5.5" y="8.5" width="4" height="4" rx="1" fill="#E2E8F0" stroke="#0B6E8C" stroke-width="1.2"/>
+            <rect x="14.5" y="7" width="4" height="5.5" rx="1" fill="#E2E8F0" stroke="#0B6E8C" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Laboratório Investigativo · Balançando</h1>
+          <p class="brand-sub">Física Experimental · Simulador PhET &amp; Roteiro Orientado</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="global-progress" aria-label="Progresso total da atividade">
+          <span class="global-progress-label">Progresso</span>
+          <strong id="global-progress-count" class="mono">0 / 30</strong>
+          <div class="global-progress-track" aria-hidden="true">
+            <div id="global-progress-fill" class="global-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="workspace-split" class="workspace-split">
+    <section id="sim-stage" class="sim-stage" aria-label="Simulador interativo PhET Balançando">
+      <div class="sim-frame-wrap">
+        <iframe
+          id="phet-iframe"
+          title="Simulador PhET Balançando"
+          width="100%"
+          height="100%"
+          allow="fullscreen; autoplay"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+          loading="eager"
+        ></iframe>
+
+        <div id="sim-loading-overlay" class="sim-overlay hidden" role="status" aria-live="polite">
+          <div class="sim-spinner" aria-hidden="true"></div>
+          <p class="sim-overlay-title">Carregando simulador PhET Balançando...</p>
+          <p class="sim-overlay-sub">Aguarde alguns segundos. Se a sua rede bloquear o quadro externo, use os botões abaixo.</p>
+        </div>
+
+        <div id="sim-fallback-overlay" class="sim-overlay sim-overlay-fallback hidden" role="alert">
+          <div class="sim-fallback-card">
+            <strong id="sim-fallback-title">Não foi possível exibir o simulador incorporado</strong>
+            <p id="sim-fallback-desc">
+              Seu navegador, painel de prévia ou rede pode estar bloqueando quadros externos (<code>phet.colorado.edu</code>) ou o recurso WebGL está desativado.
+            </p>
+            <div class="sim-fallback-actions">
+              <button id="fallback-try-alt-btn" type="button" class="btn-primary">Testar link alternativo (pt-BR direto)</button>
+              <button id="fallback-reload-btn" type="button" class="btn-secondary">Recarregar simulador</button>
+              <button id="fallback-popout-btn" type="button" class="btn-accent">Abrir em janela separada</button>
+              <button id="fallback-dismiss-btn" type="button" class="btn-ghost">Fechar aviso</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="sim-toolbar-inner">
+          <div class="sim-context">
+            <span class="sim-context-label">Tela ativa no roteiro:</span>
+            <strong id="sim-target-screen" class="sim-context-badge">1 · Introdução</strong>
+            <span class="sim-context-tip">Use esta aba na barra preta do simulador.</span>
+          </div>
+
+          <div class="sim-controls">
+            <label class="sr-only" for="sim-source-select">Fonte do simulador</label>
+            <select id="sim-source-select" class="sim-source-select" title="Alterar origem do simulador PhET">
+              <option value="all" selected>PhET Oficial (pt-BR)</option>
+              <option value="pt_br">PhET Alternativo (pt-BR direto)</option>
+              <option value="local">Arquivo Local (simulador/)</option>
+            </select>
+
+            <button id="reload-sim-btn" type="button" class="tool-btn" title="Recarregar o simulador">
+              Recarregar
+            </button>
+
+            <div class="segmented-control split-presets-control" role="group" aria-label="Largura do simulador">
+              <button type="button" class="seg-btn" data-sim-split="50">50%</button>
+              <button type="button" class="seg-btn is-active" data-sim-split="56">56%</button>
+              <button type="button" class="seg-btn" data-sim-split="65">65%</button>
+            </div>
+
+            <button id="fullscreen-sim-btn" type="button" class="tool-btn">
+              Tela cheia
+            </button>
+
+            <button id="popout-sim-btn" type="button" class="tool-btn">
+              Janela separada
+            </button>
+
+            <a
+              id="external-sim-link"
+              href="https://phet.colorado.edu/sims/html/balancing-act/latest/balancing-act_all.html?locale=pt_BR"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tool-link"
+            >
+              Abrir em nova aba ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div
+      id="split-resizer"
+      class="split-resizer"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Ajustar proporção entre simulador e questões"
+      tabindex="0"
+    ></div>
+
+    <div class="lab-right-col">
+      <main class="lab-workspace">
+    <section id="auth-panel" class="auth-panel" aria-labelledby="auth-heading">
+      <!-- Estado quando ainda não autenticado -->
+      <div id="auth-signed-out" class="auth-grid">
+        <div class="auth-copy">
+          <div class="auth-eyebrow">Registro de suas respostas</div>
+          <h2 id="auth-heading">Entre com sua Conta Google antes de iniciar</h2>
+          <p>
+            Suas respostas serão associadas ao seu nome e e-mail Google para salvar o progresso nas 3 telas e enviar diretamente ao professor.
+          </p>
+        </div>
+
+        <div class="auth-actions-box">
+          <div id="google-oauth-area" class="google-oauth-area hidden">
+            <p class="auth-box-label">Autenticação Oficial Google</p>
+            <div id="google-signin-button"></div>
+            <p id="domain-restriction-note" class="helper-note hidden"></p>
+          </div>
+
+          <div id="demo-auth-area" class="demo-auth-area">
+            <form id="demo-login-form" class="demo-form">
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="demo-name-input">Nome completo</label>
+                  <input id="demo-name-input" type="text" placeholder="Ex.: Ana Clara Oliveira" required />
+                </div>
+                <div class="field-group">
+                  <label for="demo-email-input">E-mail Google</label>
+                  <input id="demo-email-input" type="email" placeholder="ana.clara@gmail.com" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">Confirmar Identificação</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado quando autenticado -->
+      <div id="auth-signed-in" class="auth-signed-in hidden">
+        <div class="student-identity">
+          <div id="student-avatar" class="student-avatar" aria-hidden="true">A</div>
+          <div class="student-meta">
+            <div class="student-name-row">
+              <strong id="student-name-display">Aluno</strong>
+              <span id="auth-mode-badge" class="mode-badge">Conta Google</span>
+            </div>
+            <span id="student-email-display" class="student-email">email@gmail.com</span>
+          </div>
+        </div>
+
+        <div class="student-session-controls">
+          <button id="signout-btn" type="button" class="btn-ghost">Trocar conta</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="lab-activity-content" class="lab-activity-content hidden">
+      <nav class="screen-tabs" role="tablist" aria-label="Telas do simulador Balançando">
+        <!-- Renderizado dinamicamente por app.js -->
+      </nav>
+
+      <section id="screen-briefing" class="screen-briefing" aria-live="polite">
+        <!-- Renderizado dinamicamente por app.js -->
+      </section>
+
+      <section id="questions-list" class="questions-list" aria-label="Lista de questões investigativas">
+        <!-- Renderizado dinamicamente por app.js -->
+      </section>
+
+      <section class="submit-bar" aria-label="Envio de respostas para o Google Sheets">
+        <div class="submit-summary">
+          <div class="submit-metrics">
+            <span id="submit-screen-status" class="submit-screen-status">0 de 10 respondidas nesta tela</span>
+            <span id="sheets-connection-badge" class="sheets-badge">Modo Prévia Local</span>
+          </div>
+          <p class="submit-note">
+            As marcações ficam salvas automaticamente neste navegador; clique em enviar para gravar na planilha oficial.
+          </p>
+        </div>
+
+        <div class="submit-buttons">
+          <button id="export-csv-btn" type="button" class="btn-secondary">Exportar CSV</button>
+          <button id="submit-all-btn" type="button" class="btn-secondary">Enviar Todas (30)</button>
+          <button id="submit-screen-btn" type="button" class="btn-primary">Salvar e Enviar Tela</button>
+          <button id="next-screen-btn" type="button" class="btn-accent">Próxima Tela →</button>
+        </div>
+      </section>
+    </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p>
+            Simulador interativo desenvolvido por <strong>PhET Interactive Simulations</strong> (Universidade do Colorado Boulder, CC BY 4.0).
+          </p>
+          <p>
+            Roteiro investigativo em 3 etapas criado para aulas de Física no Ensino Médio.
+          </p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/questions.js?v=1"></script>
+  <script src="js/google-auth.js?v=1"></script>
+  <script src="js/sheets-sync.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
